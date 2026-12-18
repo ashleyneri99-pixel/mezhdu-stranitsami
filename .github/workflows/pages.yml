@@ -27,7 +27,7 @@ jobs:
         env:
           DIARY_SUPABASE_URL: https://uxpdzclpukugopdfylux.supabase.co
           DIARY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.DIARY_SUPABASE_PUBLISHABLE_KEY }}
-          DIARY_ENABLE_TELEGRAM: ${{ vars.DIARY_ENABLE_TELEGRAM }}
+          DIARY_ENABLE_TELEGRAM: "true"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
