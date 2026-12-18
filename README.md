@@ -6,7 +6,7 @@
 
 | Вариант | Как устроен |
 | --- | --- |
-| GitHub Pages + Supabase | Выбранный вариант. Pages собирает и публикует интерфейс, а Supabase отвечает за почту, учётные записи, базу и обложки. На старте можно использовать бесплатные планы в пределах их лимитов. |
+| GitHub Pages + Supabase | Выбранный вариант. Pages собирает и публикует интерфейс, а Supabase отвечает за вход через Telegram, учётные записи, базу и обложки. На старте можно использовать бесплатные планы в пределах их лимитов. |
 | ChatGPT Sites | Поддерживает собственное размещение, облачную базу и хранение файлов. Встроенный вход использует аккаунт ChatGPT. |
 | Cloudflare Pages + Supabase | Может заменить хостинг интерфейса при сохранении Supabase и тех же учётных записей. Нужно обновить разрешённые адреса входа. |
 
@@ -15,14 +15,14 @@
 ## Публикация
 
 1. Создать проект Supabase и выполнить `supabase/migrations/202612180001_reading_diary.sql` один раз в SQL Editor или через Supabase CLI. Миграция создаёт таблицу с RLS, приватный бакет и функцию записи с проверкой пользователя и версии.
-2. В Supabase Auth включить Email и подтверждение адреса. Настроить собственный SMTP с подтверждённым отправителем. Встроенный SMTP Supabase доставляет письма только участникам команды проекта. Для Google дополнительно настроить провайдера в Supabase, используя его callback URL в настройках Google OAuth.
+2. В Supabase Auth отключить Email и анонимный вход. Настроить Telegram через отдельного бота. В @BotFather открыть Login Widget, включить OpenID Connect и добавить callback проекта Supabase в Redirect URIs. В разделе Authentication → Sign In / Providers → Custom OAuth создать провайдера с ID `custom:telegram`, издателем `https://oauth.telegram.org`, правами `openid profile` и настройкой Email optional. Client Secret хранится в настройках Supabase.
 3. Создать репозиторий GitHub, загрузить содержимое этого проекта в ветку `main`. В **Settings → Pages → Source** выбрать GitHub Actions. На GitHub Free ресурс Pages доступен в публичном репозитории. JSON личного дневника туда не загружать.
-4. В **Settings → Secrets and variables → Actions → Variables** создать `DIARY_SUPABASE_URL` и `DIARY_SUPABASE_PUBLISHABLE_KEY` (ключ `sb_publishable_…`). Для подключённого Google установить `DIARY_ENABLE_GOOGLE=true`. Ключи `service_role` и `sb_secret_…` не используются.
-5. Запустить **Deploy to GitHub Pages**. В Supabase **Authentication → URL Configuration** указать HTTPS-адрес опубликованной страницы с завершающим слэшем в **Site URL**. В **Redirect URLs** добавить этот же URL и его вариант с `?screen=reset`. Ссылку подтверждения или сброса пароля нужно открыть в том же браузере, который запросил письмо.
-6. Зарегистрировать два тестовых аккаунта. Проверить доставку писем, вход, сброс пароля, появление карточки на втором устройстве с тем же аккаунтом и пустую библиотеку в другом аккаунте. Проверить, что закрытый файл доступен в аккаунте владельца и не открывается в другом аккаунте.
+4. В **Settings → Secrets and variables → Actions → Variables** создать `DIARY_SUPABASE_URL` и `DIARY_SUPABASE_PUBLISHABLE_KEY` (ключ `sb_publishable_…`). Для этого репозитория URL уже указан в опубликованном сценарии сборки. Ключи `service_role` и `sb_secret_…` не используются.
+5. Запустить **Deploy to GitHub Pages**. В Supabase **Authentication → URL Configuration** указать HTTPS-адрес опубликованной страницы с завершающим слэшем в **Site URL**.
+6. Войти в двух разных аккаунтах Telegram. Проверить появление карточки на втором устройстве с тем же аккаунтом и пустую библиотеку в другом аккаунте. Проверить, что закрытый файл доступен в аккаунте владельца.
 7. Только после проверки войти под своим аккаунтом, открыть **Настройки → Загрузить JSON** и подтвердить импорт личной копии. Файл отправляется в Supabase из активного аккаунта. Сборка GitHub Pages с ним не работает и не включает его.
 
-[Публикация через GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+[Публикация через GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Telegram Login](https://core.telegram.org/bots/telegram-login) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
 
 ## Модель данных и синхронизация
 
@@ -43,4 +43,4 @@ npm run build
 python3 -m http.server 8080 --directory dist
 ```
 
-Переменные сборки совпадают с переменными GitHub Actions. Без URL и ключа сборка откроется с экраном состояния подключения. Для локального входа добавьте локальный HTTPS-адрес или адрес localhost в список разрешённых перенаправлений Supabase. SQL-тесты выполняют миграцию в локальном PostgreSQL через PGlite с тестовыми ролями Auth и схемой Storage. Проверка SMTP, облачной конфигурации и OAuth требует отдельного проекта Supabase.
+Переменные сборки совпадают с переменными GitHub Actions. Без URL и ключа сборка откроется с экраном состояния подключения. Для локального входа добавьте локальный HTTPS-адрес или адрес localhost в список разрешённых перенаправлений Supabase. SQL-тесты выполняют миграцию в локальном PostgreSQL через PGlite с тестовыми ролями Auth и схемой Storage. Проверка облачной конфигурации и OAuth требует отдельного проекта Supabase.
